@@ -21,3 +21,6 @@ logs/
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Local SQLite database
+/data/

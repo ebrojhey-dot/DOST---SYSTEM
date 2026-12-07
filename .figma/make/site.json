@@ -1,0 +1,10 @@
+{
+  "description": "Connects Philippine MSMEs with customers through a government-backed marketplace, certified products, regional hubs, and streamlined payments and delivery.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
