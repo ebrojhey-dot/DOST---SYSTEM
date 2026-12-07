@@ -10,7 +10,7 @@ export default async function AccountPage() {
   const user = await appAuth.currentUser()
   if (!user) redirect('/login')
 
-  const orders = getCustomerOrders(user.id)
+  const orders = await getCustomerOrders(user.id)
 
   return (
     <main className="min-h-screen bg-[#fafbf8] px-5 py-8 text-[#142c23]">

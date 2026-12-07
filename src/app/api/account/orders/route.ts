@@ -10,7 +10,7 @@ export async function GET() {
     return NextResponse.json({ error: 'Authentication required.' }, { status: 401 })
   }
 
-  const orders = getCustomerOrders(user.id)
+  const orders = await getCustomerOrders(user.id)
   return NextResponse.json({
     syncedAt: new Date().toISOString(),
     orders,

@@ -6,6 +6,7 @@ import {
   getAllOrders,
   getAllProducts,
   getAllVendors,
+  getStorageMode,
 } from '@/lib/db'
 import { logout } from '../login/actions'
 import AdminDashboard from './admin-dashboard'
@@ -47,13 +48,22 @@ export default async function AdminPage() {
     )
   }
 
+  const [orders, accounts, products, vendors, hubs] = await Promise.all([
+    getAllOrders(),
+    getAllAccounts(),
+    getAllProducts(),
+    getAllVendors(),
+    getActiveHubs(),
+  ])
+
   const initialData = {
     syncedAt: new Date().toISOString(),
-    orders: getAllOrders(),
-    accounts: getAllAccounts(),
-    products: getAllProducts(),
-    vendors: getAllVendors(),
-    hubs: getActiveHubs(),
+    storageMode: getStorageMode(),
+    orders,
+    accounts,
+    products,
+    vendors,
+    hubs,
   }
 
   return (

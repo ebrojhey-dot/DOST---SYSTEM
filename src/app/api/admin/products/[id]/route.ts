@@ -22,7 +22,7 @@ export async function PATCH(
     return NextResponse.json({ error: 'Invalid status.' }, { status: 400 })
   }
 
-  const updated = updateProductStatus(productId, body.status)
+  const updated = await updateProductStatus(productId, body.status)
   if (!updated) {
     return NextResponse.json({ error: 'Product not found.' }, { status: 404 })
   }

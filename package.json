@@ -10,6 +10,7 @@
     "format": "oxfmt"
   },
   "dependencies": {
+    "@supabase/supabase-js": "^2.120.0",
     "html-react-parser": "^5.2.10",
     "next": "16.4.6",
     "react": "19.3.1",

@@ -24,7 +24,7 @@ export async function PATCH(
       trackingReference?: string
     }
 
-    const updated = updateOrderRequest(orderId, {
+    const updated = await updateOrderRequest(orderId, {
       status: body.status,
       assignedHubId:
         body.assignedHubId === null || body.assignedHubId === undefined

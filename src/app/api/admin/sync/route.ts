@@ -6,6 +6,7 @@ import {
   getAllOrders,
   getAllProducts,
   getAllVendors,
+  getStorageMode,
 } from '@/lib/db'
 
 export const dynamic = 'force-dynamic'
@@ -16,14 +17,17 @@ export async function GET() {
     return NextResponse.json({ error: 'Admin access required.' }, { status: 403 })
   }
 
-  const orders = getAllOrders()
-  const accounts = getAllAccounts()
-  const products = getAllProducts()
-  const vendors = getAllVendors()
-  const hubs = getActiveHubs()
+  const [orders, accounts, products, vendors, hubs] = await Promise.all([
+    getAllOrders(),
+    getAllAccounts(),
+    getAllProducts(),
+    getAllVendors(),
+    getActiveHubs(),
+  ])
 
   return NextResponse.json({
     syncedAt: new Date().toISOString(),
+    storageMode: getStorageMode(),
     orders,
     accounts,
     products,

@@ -48,7 +48,7 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Complete all product fields with valid values.' }, { status: 400 })
     }
 
-    const product = createProduct({
+    const product = await createProduct({
       name,
       sku,
       vendorId,

@@ -25,7 +25,7 @@ export async function requestOrder(
     const user = await appAuth.currentUser()
     if (!user) return { message: 'Please log in before requesting an order.', success: false }
 
-    const record = createOrderRequest({
+    const record = await createOrderRequest({
       customerId: user.id,
       email: user.email,
       productId,

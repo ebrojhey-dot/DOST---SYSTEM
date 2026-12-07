@@ -11,9 +11,9 @@ export const metadata = {
 export default async function HomePage() {
   await connection()
   const [products, hubs, vendorCount, user] = await Promise.all([
-    Promise.resolve(getApprovedProducts()),
-    Promise.resolve(getActiveHubs()),
-    Promise.resolve(getActiveVendorCount()),
+    getApprovedProducts(),
+    getActiveHubs(),
+    getActiveVendorCount(),
     appAuth.currentUser(),
   ])
 

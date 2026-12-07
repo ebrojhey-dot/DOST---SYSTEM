@@ -46,6 +46,7 @@ const statusBadge: Record<OrderStatus, string> = {
 
 type SyncPayload = {
   syncedAt: string
+  storageMode: 'supabase' | 'sqlite'
   orders: OrderRecord[]
   accounts: AccountSummary[]
   products: ProductRecord[]
@@ -284,9 +285,12 @@ export default function AdminDashboard({ initialData }: { initialData: SyncPaylo
     <div className="space-y-6">
       {/* Live sync bar */}
       <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-[#dfe9e1] bg-white px-5 py-3">
-        <div className="flex items-center gap-2.5 text-sm">
+        <div className="flex flex-wrap items-center gap-2.5 text-sm">
           <span className="size-2.5 rounded-full bg-[#22c55e]" />
           <span className="font-bold text-[#113f32]">Live Backend Sync Active</span>
+          <span className="rounded-full bg-[#e8f2eb] px-2.5 py-0.5 text-xs font-bold text-[#155240]">
+            {data.storageMode === 'supabase' ? 'Supabase Cloud' : 'Local SQLite'}
+          </span>
           <span className="text-[#475c50]">
             · Last synced {dateFmt.format(new Date(data.syncedAt))}
           </span>
