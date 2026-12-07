@@ -205,6 +205,7 @@ export default function AdminDashboard({ initialData }: { initialData: SyncPaylo
   )
   const [prodCategory, setProdCategory] = useState<ProductCategory>('Pantry & Snacks')
   const [prodPrice, setProdPrice] = useState('250')
+  const [prodImage, setProdImage] = useState('')
   const [prodDesc, setProdDesc] = useState('')
   const [prodMsg, setProdMsg] = useState('')
 
@@ -250,6 +251,7 @@ export default function AdminDashboard({ initialData }: { initialData: SyncPaylo
         vendorId: Number(prodVendorId),
         category: prodCategory,
         price: Number(prodPrice),
+        image: prodImage,
         description: prodDesc,
       }),
     })
@@ -260,6 +262,7 @@ export default function AdminDashboard({ initialData }: { initialData: SyncPaylo
     }
     setProdName('')
     setProdSku('')
+    setProdImage('')
     setProdDesc('')
     setProdMsg(`Added "${result.product.name}" to the live marketplace.`)
     await syncNow()
@@ -517,6 +520,15 @@ export default function AdminDashboard({ initialData }: { initialData: SyncPaylo
                   </option>
                 ))}
               </select>
+            </label>
+            <label className="block text-xs font-semibold text-[#475c50]">
+              Image URL (optional)
+              <input
+                placeholder="/products/benguet-arabica.jpg or https://..."
+                value={prodImage}
+                onChange={(e) => setProdImage(e.target.value)}
+                className="mt-1 min-h-10 w-full rounded-lg border border-[#ccd7d0] px-3 text-sm text-[#142c23]"
+              />
             </label>
             <label className="block text-xs font-semibold text-[#475c50]">
               Description

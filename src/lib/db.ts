@@ -202,117 +202,277 @@ function seedIfEmpty(db: DatabaseSync) {
     insertUser.run('Juan Dela Cruz', 'juan@example.ph', hashPassword('Customer123456!'), 'customer')
   }
 
-  const vendorCount = db.prepare('SELECT COUNT(*) as count FROM vendors').get() as { count: number }
-  if (vendorCount.count === 0) {
-    const insertVendor = db.prepare(
-      'INSERT INTO vendors (name, province, status) VALUES (?, ?, ?)',
-    )
-    const v1 = Number(insertVendor.run('Cordillera Highland Roasters', 'Benguet', 'active').lastInsertRowid)
-    const v2 = Number(insertVendor.run('Davao Cacao Collective', 'Davao del Sur', 'active').lastInsertRowid)
-    const v3 = Number(insertVendor.run('Bicol Heritage Food Crafts', 'Albay', 'active').lastInsertRowid)
-    const v4 = Number(insertVendor.run('Iloilo Hablon Weavers Guild', 'Iloilo', 'active').lastInsertRowid)
-    const v5 = Number(insertVendor.run('Palawan Botanicals Co-op', 'Palawan', 'active').lastInsertRowid)
+  const vendorSeeds: Array<{ name: string; province: string }> = [
+    { name: 'Cordillera Highland Roasters', province: 'Benguet' },
+    { name: 'Davao Cacao Collective', province: 'Davao del Sur' },
+    { name: 'Bicol Heritage Food Crafts', province: 'Albay' },
+    { name: 'Iloilo Hablon Weavers Guild', province: 'Iloilo' },
+    { name: 'Palawan Botanicals Co-op', province: 'Palawan' },
+    { name: 'Sagada Highland Coffee Guild', province: 'Mountain Province' },
+    { name: 'Cebu Sun-Ripened Fruits Co-op', province: 'Cebu' },
+    { name: 'Batangas Apiary & Wellness Collective', province: 'Batangas' },
+  ]
 
-    const insertHub = db.prepare(
-      'INSERT INTO hubs (name, province, region, status) VALUES (?, ?, ?, ?)',
-    )
-    const h1 = Number(insertHub.run('DOST-NCR Taguig Fulfillment Hub', 'Metro Manila', 'NCR', 'active').lastInsertRowid)
-    const h2 = Number(insertHub.run('DOST-IV-A Los Banos Hub', 'Laguna', 'CALABARZON', 'active').lastInsertRowid)
-    const h3 = Number(insertHub.run('DOST-VII Cebu Regional Hub', 'Cebu', 'Central Visayas', 'active').lastInsertRowid)
-    const h4 = Number(insertHub.run('DOST-XI Davao Mindanao Hub', 'Davao del Sur', 'Davao Region', 'active').lastInsertRowid)
+  const findVendor = db.prepare('SELECT id FROM vendors WHERE name = ?')
+  const insertVendor = db.prepare('INSERT INTO vendors (name, province, status) VALUES (?, ?, ?)')
+  const vendorIds = new Map<string, number>()
 
-    const insertProduct = db.prepare(`
-      INSERT INTO products (
-        name, sku, vendor_id, category, price, description, image,
-        safety_reviewed, packaging_reviewed, label_reviewed, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 'approved')
-    `)
+  for (const v of vendorSeeds) {
+    const existing = findVendor.get(v.name) as { id: number } | undefined
+    if (existing) {
+      vendorIds.set(v.name, Number(existing.id))
+    } else {
+      const id = Number(insertVendor.run(v.name, v.province, 'active').lastInsertRowid)
+      vendorIds.set(v.name, id)
+    }
+  }
 
-    const p1 = Number(
-      insertProduct.run(
-        'Benguet Single-Origin Arabica (250g)',
-        'OS-COF-001',
-        v1,
-        'Coffee & Cacao',
-        345,
+  const hubSeeds: Array<{ name: string; province: string; region: string }> = [
+    { name: 'DOST-NCR Taguig Fulfillment Hub', province: 'Metro Manila', region: 'NCR' },
+    { name: 'DOST-IV-A Los Banos Hub', province: 'Laguna', region: 'CALABARZON' },
+    { name: 'DOST-VII Cebu Regional Hub', province: 'Cebu', region: 'Central Visayas' },
+    { name: 'DOST-XI Davao Mindanao Hub', province: 'Davao del Sur', region: 'Davao Region' },
+  ]
+
+  const findHub = db.prepare('SELECT id FROM hubs WHERE name = ?')
+  const insertHub = db.prepare(
+    'INSERT INTO hubs (name, province, region, status) VALUES (?, ?, ?, ?)',
+  )
+  const hubIds: number[] = []
+
+  for (const h of hubSeeds) {
+    const existing = findHub.get(h.name) as { id: number } | undefined
+    if (existing) {
+      hubIds.push(Number(existing.id))
+    } else {
+      const id = Number(insertHub.run(h.name, h.province, h.region, 'active').lastInsertRowid)
+      hubIds.push(id)
+    }
+  }
+
+  const productSeeds: Array<{
+    name: string
+    sku: string
+    vendor: string
+    category: ProductCategory
+    price: number
+    description: string
+    image: string
+    stock: Array<[number, number]>
+  }> = [
+    {
+      name: 'Benguet Single-Origin Arabica (250g)',
+      sku: 'OS-COF-001',
+      vendor: 'Cordillera Highland Roasters',
+      category: 'Coffee & Cacao',
+      price: 345,
+      description:
         'Medium-roast highland Arabica beans grown by smallholder farmers in Atok, Benguet. Notes of caramel, citrus, and roasted cacao.',
-        null,
-      ).lastInsertRowid,
-    )
-    const p2 = Number(
-      insertProduct.run(
-        'Davao Artisanal Tablea Rounds (200g)',
-        'OS-CAC-002',
-        v2,
-        'Coffee & Cacao',
-        260,
+      image: '/products/benguet-arabica.jpg',
+      stock: [
+        [0, 45],
+        [1, 30],
+      ],
+    },
+    {
+      name: 'Davao Artisanal Tablea Rounds (200g)',
+      sku: 'OS-CAC-002',
+      vendor: 'Davao Cacao Collective',
+      category: 'Coffee & Cacao',
+      price: 260,
+      description:
         '100% pure heirloom Davao cacao nibs stone-ground into rich sikwate rounds with zero added sugar or preservatives.',
-        null,
-      ).lastInsertRowid,
-    )
-    const p3 = Number(
-      insertProduct.run(
-        'Crispy Pili Nuts with Sea Salt & Honey',
-        'OS-SNK-003',
-        v3,
-        'Pantry & Snacks',
-        320,
+      image: '/products/davao-tablea.jpg',
+      stock: [
+        [3, 60],
+        [0, 25],
+      ],
+    },
+    {
+      name: 'Sagada Dark Roast Drip Coffee Box (10s)',
+      sku: 'OS-COF-007',
+      vendor: 'Sagada Highland Coffee Guild',
+      category: 'Coffee & Cacao',
+      price: 390,
+      description:
+        'Ten individually nitrogen-flushed pour-over drip bags filled with freshly ground Sagada dark roast Arabica for effortless brewing anywhere.',
+      image: '/products/sagada-drip-coffee.jpg',
+      stock: [
+        [0, 50],
+        [1, 35],
+      ],
+    },
+    {
+      name: 'Crispy Pili Nuts with Sea Salt & Honey',
+      sku: 'OS-SNK-003',
+      vendor: 'Bicol Heritage Food Crafts',
+      category: 'Pantry & Snacks',
+      price: 320,
+      description:
         'Slow-roasted Bicol pili kernels glazed in wildflower honey and flaky sea salt. Sealed in moisture-barrier pouches.',
-        null,
-      ).lastInsertRowid,
-    )
-    const p4 = Number(
-      insertProduct.run(
-        'Handwoven Miagao Hablon Table Runner',
-        'OS-CRF-004',
-        v4,
-        'Crafts & Home',
-        890,
+      image: '/products/bicol-pili-nuts.jpg',
+      stock: [
+        [1, 50],
+        [0, 40],
+      ],
+    },
+    {
+      name: 'Cebu Sun-Dried Sweet Mangoes (200g)',
+      sku: 'OS-SNK-008',
+      vendor: 'Cebu Sun-Ripened Fruits Co-op',
+      category: 'Pantry & Snacks',
+      price: 240,
+      description:
+        'Naturally sweet Philippine Carabao mango slices gently dehydrated in Cebu to preserve their bright golden color and chewy texture.',
+      image: '/products/cebu-dried-mangoes.jpg',
+      stock: [
+        [2, 70],
+        [0, 40],
+      ],
+    },
+    {
+      name: 'Batangas Pure Wildflower Honey (350ml)',
+      sku: 'OS-SNK-009',
+      vendor: 'Batangas Apiary & Wellness Collective',
+      category: 'Pantry & Snacks',
+      price: 410,
+      description:
+        'Raw, unfiltered golden wildflower honey ethically harvested by Batangas beekeepers and lab-verified for purity.',
+      image: '/products/batangas-honey.jpg',
+      stock: [
+        [1, 40],
+        [0, 30],
+      ],
+    },
+    {
+      name: 'Handwoven Miagao Hablon Table Runner',
+      sku: 'OS-CRF-004',
+      vendor: 'Iloilo Hablon Weavers Guild',
+      category: 'Crafts & Home',
+      price: 890,
+      description:
         'Loom-woven cotton and piña-blend table runner crafted by Iloilo heritage weavers using traditional geometric patterns.',
-        null,
-      ).lastInsertRowid,
-    )
-    const p5 = Number(
-      insertProduct.run(
-        'Cold-Pressed Virgin Coconut Oil (250ml)',
-        'OS-WLN-005',
-        v5,
-        'Wellness',
-        295,
+      image: '/products/iloilo-hablon-runner.jpg',
+      stock: [
+        [2, 20],
+        [0, 15],
+      ],
+    },
+    {
+      name: 'Bicol Handwoven Abaca Market Tote',
+      sku: 'OS-CRF-010',
+      vendor: 'Bicol Heritage Food Crafts',
+      category: 'Crafts & Home',
+      price: 750,
+      description:
+        'Durable, structured everyday tote handwoven from sustainably harvested Bicol abaca fibers with braided natural handles.',
+      image: '/products/abaca-tote-bag.jpg',
+      stock: [
+        [1, 25],
+        [0, 20],
+      ],
+    },
+    {
+      name: 'Cold-Pressed Virgin Coconut Oil (250ml)',
+      sku: 'OS-WLN-005',
+      vendor: 'Palawan Botanicals Co-op',
+      category: 'Wellness',
+      price: 295,
+      description:
         'DOST-assisted centrifuge-extracted virgin coconut oil suitable for culinary use, skin hydration, and hair care.',
-        null,
-      ).lastInsertRowid,
-    )
-    const p6 = Number(
-      insertProduct.run(
-        'Philippine Regional Merienda Gift Box',
-        'OS-GFT-006',
-        v3,
-        'Gifts & Bundles',
-        1150,
+      image: '/products/palawan-vco.jpg',
+      stock: [
+        [0, 55],
+        [2, 35],
+      ],
+    },
+    {
+      name: 'Calamansi & Ginger Salabat Instant Brew',
+      sku: 'OS-WLN-011',
+      vendor: 'Batangas Apiary & Wellness Collective',
+      category: 'Wellness',
+      price: 215,
+      description:
+        'Soothing native ginger tea crystals infused with sun-ripened calamansi and muscovado sugar for a warming herbal cup.',
+      image: '/products/ginger-salabat.jpg',
+      stock: [
+        [1, 60],
+        [0, 45],
+      ],
+    },
+    {
+      name: 'Philippine Regional Merienda Gift Box',
+      sku: 'OS-GFT-006',
+      vendor: 'Bicol Heritage Food Crafts',
+      category: 'Gifts & Bundles',
+      price: 1150,
+      description:
         'Curated MSME tasting set featuring Benguet drip coffee, Davao tablea, honey-glazed pili nuts, and local calamansi marmalade.',
-        null,
+      image: '/products/merienda-gift-box.jpg',
+      stock: [
+        [0, 25],
+        [1, 20],
+      ],
+    },
+    {
+      name: 'DOST Heritage Coffee & Cacao Tasting Set',
+      sku: 'OS-GFT-012',
+      vendor: 'Davao Cacao Collective',
+      category: 'Gifts & Bundles',
+      price: 980,
+      description:
+        'Gift-ready presentation box pairing Cordillera Highland Arabica beans with heirloom Davao cacao tablea and roasted cacao nibs.',
+      image: '/products/coffee-cacao-bundle.jpg',
+      stock: [
+        [0, 30],
+        [3, 25],
+      ],
+    },
+  ]
+
+  const findProductBySku = db.prepare('SELECT id, image FROM products WHERE sku = ?')
+  const updateProductImage = db.prepare('UPDATE products SET image = ? WHERE id = ?')
+  const insertProduct = db.prepare(`
+    INSERT INTO products (
+      name, sku, vendor_id, category, price, description, image,
+      safety_reviewed, packaging_reviewed, label_reviewed, status
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, 1, 1, 1, 'approved')
+  `)
+  const insertStock = db.prepare(
+    'INSERT OR IGNORE INTO hub_stock (product_id, hub_id, available) VALUES (?, ?, ?)',
+  )
+
+  for (const item of productSeeds) {
+    const existing = findProductBySku.get(item.sku) as
+      | { id: number; image: string | null }
+      | undefined
+    if (existing) {
+      if (!existing.image) {
+        updateProductImage.run(item.image, existing.id)
+      }
+      continue
+    }
+
+    const vendorId = vendorIds.get(item.vendor)
+    if (!vendorId) continue
+
+    const productId = Number(
+      insertProduct.run(
+        item.name,
+        item.sku,
+        vendorId,
+        item.category,
+        item.price,
+        item.description,
+        item.image,
       ).lastInsertRowid,
     )
 
-    const insertStock = db.prepare(
-      'INSERT INTO hub_stock (product_id, hub_id, available) VALUES (?, ?, ?)',
-    )
-    for (const [pid, hid, qty] of [
-      [p1, h1, 45],
-      [p1, h2, 30],
-      [p2, h4, 60],
-      [p2, h1, 25],
-      [p3, h2, 50],
-      [p3, h1, 40],
-      [p4, h3, 20],
-      [p4, h1, 15],
-      [p5, h1, 55],
-      [p5, h3, 35],
-      [p6, h1, 25],
-      [p6, h2, 20],
-    ]) {
-      insertStock.run(pid, hid, qty)
+    for (const [hubIdx, qty] of item.stock) {
+      const hubId = hubIds[hubIdx]
+      if (hubId) {
+        insertStock.run(productId, hubId, qty)
+      }
     }
   }
 }
@@ -654,16 +814,18 @@ export function createProduct(input: {
   category: ProductCategory
   price: number
   description: string
+  image?: string | null
   status?: 'pending' | 'approved' | 'retired'
 }): ProductRecord {
   const db = getDb()
   const approved = input.status === 'approved' ? 1 : 0
+  const image = input.image?.trim() ? input.image.trim() : null
   const result = db
     .prepare(`
       INSERT INTO products (
-        name, sku, vendor_id, category, price, description,
+        name, sku, vendor_id, category, price, description, image,
         safety_reviewed, packaging_reviewed, label_reviewed, status
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     `)
     .run(
       input.name.trim(),
@@ -672,6 +834,7 @@ export function createProduct(input: {
       input.category,
       input.price,
       input.description.trim(),
+      image,
       approved,
       approved,
       approved,

@@ -24,6 +24,7 @@ export async function POST(request: Request) {
       category?: ProductCategory
       price?: number
       description?: string
+      image?: string
     }
 
     const name = String(body.name ?? '').trim()
@@ -31,6 +32,7 @@ export async function POST(request: Request) {
     const vendorId = Number(body.vendorId)
     const price = Number(body.price)
     const description = String(body.description ?? '').trim()
+    const image = typeof body.image === 'string' ? body.image.trim() : ''
     const category = body.category
 
     if (
@@ -53,6 +55,7 @@ export async function POST(request: Request) {
       category,
       price,
       description,
+      image: image || null,
       status: 'approved',
     })
 
