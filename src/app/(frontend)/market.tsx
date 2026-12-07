@@ -241,15 +241,7 @@ export default function Market({
       </header>
       <main className="mx-auto max-w-[1320px] px-5 pt-7 lg:px-10">
         <section className="relative isolate flex min-h-[420px] items-center overflow-hidden rounded-[26px] bg-[#10382b] px-7 py-12 text-white sm:px-14">
-          <Image
-            src="/market-hero.png"
-            alt=""
-            fill
-            priority
-            sizes="100vw"
-            className="-z-20 object-cover object-center"
-          />
-          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#092d22] via-[#092d22]/85 to-[#092d22]/5" />
+          <div className="absolute inset-0 -z-10 bg-gradient-to-r from-[#092d22] via-[#092d22]/85 to-[#164b39]" />
           <div className="max-w-[580px]">
             <p className="mb-5 inline-flex items-center gap-2 rounded-full bg-[#204f3d] px-3 py-2 text-xs font-bold tracking-[.15em] text-[#e2f5e8]">
               <span className="size-2 rounded-full bg-[#f4ca68]" /> THE PHILIPPINE MSME MARKETPLACE
